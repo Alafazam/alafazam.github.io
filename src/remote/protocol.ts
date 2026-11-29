@@ -44,6 +44,25 @@ export interface Presence {
   phones: number;
 }
 
+/** The owner's PIN: digits only. The relay holds the real one as the DECK_PIN secret. */
+export const PIN_PATTERN = /^\d{4,12}$/;
+
+/** Phone → relay, first message on every connection. The relay drops everything else until it is accepted. */
+export interface AuthRequest {
+  v: typeof PROTOCOL_VERSION;
+  type: 'auth';
+  pin: string;
+}
+
+/** Why the relay refused a PIN. */
+export type AuthFailure = 'wrong-pin' | 'locked' | 'not-configured';
+const AUTH_FAILURES: readonly AuthFailure[] = ['wrong-pin', 'locked', 'not-configured'];
+
+/** Relay → phone, the answer to an AuthRequest. */
+export type AuthResult =
+  | { v: typeof PROTOCOL_VERSION; type: 'auth-result'; ok: true }
+  | { v: typeof PROTOCOL_VERSION; type: 'auth-result'; ok: false; reason: AuthFailure };
+
 export type SwipeDirection = 'next' | 'prev';
 
 /** Builds a session ID from random bytes. `randomBytes` is injected so tests can fix it. */
@@ -105,6 +124,27 @@ export const parsePresence = (data: unknown): Presence | null => {
     throw new Error(`Unrecognised presence message: ${JSON.stringify(data)}`);
   }
   return { v: PROTOCOL_VERSION, type: 'presence', decks: data.decks, phones: data.phones };
+};
+
+export const isValidPin = (value: string): boolean => PIN_PATTERN.test(value);
+
+/** Reads a phone's PIN message; null for any other message. Throws on a malformed one. */
+export const parseAuthRequest = (data: unknown): AuthRequest | null => {
+  if (!isRecord(data) || data.type !== 'auth') return null;
+  if (data.v !== PROTOCOL_VERSION || typeof data.pin !== 'string' || !isValidPin(data.pin)) {
+    throw new Error('Malformed PIN message');
+  }
+  return { v: PROTOCOL_VERSION, type: 'auth', pin: data.pin };
+};
+
+/** Reads the relay's answer to a PIN; null for any other message. Throws on a malformed one. */
+export const parseAuthResult = (data: unknown): AuthResult | null => {
+  if (!isRecord(data) || data.type !== 'auth-result') return null;
+  if (data.v === PROTOCOL_VERSION && data.ok === true) return { v: PROTOCOL_VERSION, type: 'auth-result', ok: true };
+  if (data.v === PROTOCOL_VERSION && data.ok === false && AUTH_FAILURES.includes(data.reason as AuthFailure)) {
+    return { v: PROTOCOL_VERSION, type: 'auth-result', ok: false, reason: data.reason as AuthFailure };
+  }
+  throw new Error(`Unrecognised PIN answer: ${JSON.stringify(data)}`);
 };
 
 /** Validates a message received from the phone. Throws on anything it does not recognise. */

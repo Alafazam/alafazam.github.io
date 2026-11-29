@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { countRoles, forwardTargetRole, parseAllowedOrigins, parseConnectRequest } from './rules';
+import {
+  countRoles,
+  currentWindow,
+  emptyFailureLog,
+  forwardTargetRole,
+  isLockedOut,
+  parseAllowedOrigins,
+  parseConnectRequest,
+  withFailure,
+} from './rules';
 
 const ORIGIN = 'https://alafazam.com';
 const ALLOWED = [ORIGIN];
@@ -40,5 +49,25 @@ describe('routing and counts', () => {
 
   it('parses the allowed-origins setting', () => {
     expect(parseAllowedOrigins(' https://a.com , https://b.com,, ')).toEqual(['https://a.com', 'https://b.com']);
+  });
+});
+
+describe('wrong-PIN limits', () => {
+  const limits = { perIp: 2, global: 3, windowMs: 1000 };
+
+  it('locks an IP after its wrong PINs, and everyone after the global total', () => {
+    let log = emptyFailureLog(0);
+    log = withFailure(withFailure(log, 'a'), 'b');
+    expect(isLockedOut(log, 'a', limits)).toBe(false);
+    log = withFailure(log, 'a');
+    expect(isLockedOut(log, 'a', limits)).toBe(true);
+    expect(isLockedOut(log, 'c', limits)).toBe(true);
+  });
+
+  it('starts a fresh window once the old one runs out', () => {
+    const log = withFailure(withFailure(emptyFailureLog(0), 'a'), 'a');
+    expect(currentWindow(log, 999, limits)).toBe(log);
+    expect(currentWindow(log, 1000, limits)).toEqual(emptyFailureLog(1000));
+    expect(currentWindow(undefined, 5, limits)).toEqual(emptyFailureLog(5));
   });
 });

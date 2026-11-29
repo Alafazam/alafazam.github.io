@@ -11,7 +11,17 @@ ALLOWED_ORIGINS = "https://alafazam.com,https://www.alafazam.com"
 name = "DECK_SESSION"
 class_name = "DeckSession"
 
+# Checks the phone PIN and counts wrong ones across all sessions (a single instance).
+# The PIN itself is a secret, not a var: wrangler secret put DECK_PIN
+[[durable_objects.bindings]]
+name = "PIN_GUARD"
+class_name = "PinGuard"
+
 # The Workers Free plan supports SQLite-backed Durable Objects only.
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["DeckSession"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["PinGuard"]

@@ -42,3 +42,33 @@ export const countRoles = (roles: Role[]): Record<Role, number> => ({
   deck: roles.filter((r) => r === 'deck').length,
   phone: roles.filter((r) => r === 'phone').length,
 });
+
+/** Wrong-PIN limits, counted across every session because the PIN is the same for all of them. */
+export interface PinLimits {
+  perIp: number;
+  global: number;
+  windowMs: number;
+}
+
+/** Wrong PINs in the current window, in total and per client IP. */
+export interface FailureLog {
+  windowStart: number;
+  total: number;
+  byIp: Record<string, number>;
+}
+
+export const emptyFailureLog = (now: number): FailureLog => ({ windowStart: now, total: 0, byIp: {} });
+
+/** Starts a new window once the old one has run out. */
+export const currentWindow = (log: FailureLog | undefined, now: number, limits: PinLimits): FailureLog =>
+  !log || now - log.windowStart >= limits.windowMs ? emptyFailureLog(now) : log;
+
+/** True when this IP, or everyone together, has used up the wrong PINs allowed in this window. */
+export const isLockedOut = (log: FailureLog, ip: string, limits: PinLimits): boolean =>
+  log.total >= limits.global || (log.byIp[ip] ?? 0) >= limits.perIp;
+
+export const withFailure = (log: FailureLog, ip: string): FailureLog => ({
+  ...log,
+  total: log.total + 1,
+  byIp: { ...log.byIp, [ip]: (log.byIp[ip] ?? 0) + 1 },
+});

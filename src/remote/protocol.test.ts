@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  isValidPin,
+  parseAuthRequest,
+  parseAuthResult,
   PROTOCOL_VERSION,
   SESSION_ID_LENGTH,
   applyCommand,
@@ -153,5 +156,29 @@ describe('parsePresence', () => {
 
   it('fails loudly on a malformed presence message', () => {
     expect(() => parsePresence({ v: PROTOCOL_VERSION, type: 'presence', decks: -1, phones: 0 })).toThrow(/presence/);
+  });
+});
+
+describe('PIN messages', () => {
+  it('accepts 4 to 12 digits only', () => {
+    expect(isValidPin('1234')).toBe(true);
+    expect(isValidPin('123456789012')).toBe(true);
+    expect(isValidPin('123')).toBe(false);
+    expect(isValidPin('1234567890123')).toBe(false);
+    expect(isValidPin('12a4')).toBe(false);
+  });
+
+  it('reads a PIN request, ignores other messages, and throws on a malformed one', () => {
+    expect(parseAuthRequest({ v: PROTOCOL_VERSION, type: 'auth', pin: '482913' })).toEqual({ v: PROTOCOL_VERSION, type: 'auth', pin: '482913' });
+    expect(parseAuthRequest({ v: PROTOCOL_VERSION, type: 'next' })).toBeNull();
+    expect(() => parseAuthRequest({ v: PROTOCOL_VERSION, type: 'auth', pin: 'abc' })).toThrow();
+    expect(() => parseAuthRequest({ v: PROTOCOL_VERSION, type: 'auth' })).toThrow();
+  });
+
+  it('reads the relay answer', () => {
+    expect(parseAuthResult({ v: PROTOCOL_VERSION, type: 'auth-result', ok: true })).toMatchObject({ ok: true });
+    expect(parseAuthResult({ v: PROTOCOL_VERSION, type: 'auth-result', ok: false, reason: 'locked' })).toMatchObject({ ok: false, reason: 'locked' });
+    expect(parseAuthResult({ v: PROTOCOL_VERSION, type: 'presence', decks: 1, phones: 0 })).toBeNull();
+    expect(() => parseAuthResult({ v: PROTOCOL_VERSION, type: 'auth-result', ok: false, reason: 'nope' })).toThrow();
   });
 });
