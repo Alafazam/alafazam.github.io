@@ -6,7 +6,7 @@ tags: [ai, productivity, cloudflare, linux]
 draft: true
 ---
 
-I dictate almost everything now: blog posts, messages, long prompts for Claude. I pay for [Wispr Flow](https://wisprflow.ai) Pro and use it on my phone and my MacBook, and it's become a habit I don't think about.
+I dictate almost everything now: blog posts, messages, long prompts for Claude. I pay for [Wispr Flow](https://wisprflow.ai) Pro and use it on my phone and my MacBook.
 
 Then I started using my old Lenovo Y500 again, a 2013 laptop I run Ubuntu on. Wispr Flow doesn't have a Linux version. So I went looking for one that worked on Linux, and found [Handy](https://github.com/cjpais/Handy).
 
