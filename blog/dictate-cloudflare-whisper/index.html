@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/jpeg" href="/avatar.jpg" />
+    <link rel="alternate" type="application/rss+xml" title="Alaf Azam Khan — Blog" href="/rss.xml" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="Alaf Azam Khan" />
+    <meta name="keywords" content="Alaf Azam Khan, retail tech product leadership, dual engineering product leader, AI-native product development, merchandising analytics platform, CPO track, retail SaaS platform, Increff" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0f2742" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="Alaf Azam Khan" />
+    <meta property="og:image" content="https://alafazam.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Alaf Azam Khan — Director of Engineering & Product at Increff" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://alafazam.com/og-image.png" />
+    <meta name="twitter:image:alt" content="Alaf Azam Khan — Director of Engineering & Product at Increff" />
+
+    <!-- Title, description, og/twitter title+description, canonical and og:url are
+         set per route by src/components/Seo.tsx; the copies above are fallbacks the
+         prerender replaces. -->
+    
+
+    <!-- Structured data: Person -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Alaf Azam Khan",
+        "jobTitle": "Director of Engineering & Product",
+        "description": "Director of Engineering & Product at Increff. Grew from SDE to Director over 9+ years, scaling a retail SaaS suite to $12M+ ARR. Now building AI-native merchandising intelligence for global retail.",
+        "worksFor": { "@type": "Organization", "name": "Increff", "url": "https://www.increff.com/" },
+        "url": "https://alafazam.com/",
+        "image": "https://alafazam.com/avatar.jpg",
+        "sameAs": ["https://www.linkedin.com/in/alafazam/", "https://github.com/Alafazam"],
+        "knowsAbout": ["Product Management", "Engineering Leadership", "AI-Native Product Development", "Retail SaaS", "Merchandising Analytics", "Supply Chain"]
+      }
+    </script>
+
+    <!-- Dark mode support -->
+    <script>
+      // On page load or when changing themes, best to add inline in `head` to avoid FOUC
+      if (localStorage.getItem('theme') === 'dark' || 
+          (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    </script>
+    <script type="module" crossorigin src="/assets/index-CB-uWm1i.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Bg8JrF2v.css">
+    <link rel="preload" href="/assets/inter-latin-wght-normal-Dx4kXJAl.woff2" as="font" type="font/woff2" crossorigin="">
+  <title data-react-helmet="true">I built a tiny dictation tool on Cloudflare&#x27;s free AI tier — Alaf Azam Khan</title><meta data-react-helmet="true" name="description" content="My old laptop couldn&#x27;t keep up with local dictation, I didn&#x27;t want to pay for a speech API, and Cloudflare&#x27;s free AI tier turned out to be the answer. How we built a small tool around it."/><meta data-react-helmet="true" property="og:title" content="I built a tiny dictation tool on Cloudflare&#x27;s free AI tier — Alaf Azam Khan"/><meta data-react-helmet="true" property="og:description" content="My old laptop couldn&#x27;t keep up with local dictation, I didn&#x27;t want to pay for a speech API, and Cloudflare&#x27;s free AI tier turned out to be the answer. How we built a small tool around it."/><meta data-react-helmet="true" name="twitter:title" content="I built a tiny dictation tool on Cloudflare&#x27;s free AI tier — Alaf Azam Khan"/><meta data-react-helmet="true" name="twitter:description" content="My old laptop couldn&#x27;t keep up with local dictation, I didn&#x27;t want to pay for a speech API, and Cloudflare&#x27;s free AI tier turned out to be the answer. How we built a small tool around it."/><meta data-react-helmet="true" property="og:url" content="https://alafazam.com/blog/dictate-cloudflare-whisper"/><link data-react-helmet="true" rel="canonical" href="https://alafazam.com/blog/dictate-cloudflare-whisper"/><script data-react-helmet="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"I built a tiny dictation tool on Cloudflare's free AI tier","description":"My old laptop couldn't keep up with local dictation, I didn't want to pay for a speech API, and Cloudflare's free AI tier turned out to be the answer. How we built a small tool around it.","datePublished":"2026-12-01","dateModified":"2026-12-01","author":{"@type":"Person","name":"Alaf Azam Khan","url":"https://alafazam.com/"},"publisher":{"@type":"Person","name":"Alaf Azam Khan"},"mainEntityOfPage":"https://alafazam.com/blog/dictate-cloudflare-whisper","url":"https://alafazam.com/blog/dictate-cloudflare-whisper"}</script><script data-react-helmet="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://alafazam.com/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://alafazam.com/blog"},{"@type":"ListItem","position":3,"name":"I built a tiny dictation tool on Cloudflare's free AI tier","item":"https://alafazam.com/blog/dictate-cloudflare-whisper"}]}</script></head>
+  <body>
+    <div id="root" data-prerendered-path="/blog/dictate-cloudflare-whisper"><div class="min-h-screen bg-background text-foreground transition-colors duration-200"><nav class="sticky top-0 z-40 border-b border-border bg-background/95"><div class="mx-auto max-w-4xl px-4"><div class="flex items-center justify-end sm:justify-between h-11"><a class="hidden sm:block text-sm font-semibold tracking-tight text-foreground hover:opacity-80 transition-opacity" href="/" data-discover="true">Alaf Azam Khan</a><div class="flex items-center gap-1"><a class="px-2.5 py-1.5 rounded-md text-sm transition-colors text-muted-foreground hover:text-foreground" href="/" data-discover="true">Home</a><a class="px-2.5 py-1.5 rounded-md text-sm transition-colors text-muted-foreground hover:text-foreground" href="/projects" data-discover="true">Work</a><a aria-current="page" class="px-2.5 py-1.5 rounded-md text-sm transition-colors text-foreground font-medium" href="/blog" data-discover="true">Blog</a><button aria-label="Download résumé (PDF)" title="Download résumé (PDF)" class="ml-0.5 grid h-8 w-8 place-items-center rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"><svg xmlns="http://www.w3.org/2000/svg" class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path></svg></button></div></div></div></nav><button class="no-print fixed bottom-4 right-4 grid h-10 w-10 place-items-center rounded-full border border-border bg-background/95 shadow-sm hover:bg-accent transition-colors z-50" aria-label="Switch to dark mode"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button><!--$--><div class="py-10 px-4"><div class="mx-auto max-w-3xl"><nav aria-label="Breadcrumb" class="text-sm"><ol class="flex flex-wrap items-center gap-1.5 text-muted-foreground"><li class="flex items-center gap-1.5"><a class="text-primary hover:underline" href="/" data-discover="true">Home</a></li><li class="flex items-center gap-1.5"><span aria-hidden="true">›</span><a class="text-primary hover:underline" href="/blog" data-discover="true">Blog</a></li><li class="flex items-center gap-1.5"><span aria-hidden="true">›</span><span aria-current="page" class="text-foreground">I built a tiny dictation tool on Cloudflare&#x27;s free AI tier</span></li></ol></nav><h1 class="text-3xl sm:text-4xl font-bold tracking-tight mt-4">I built a tiny dictation tool on Cloudflare&#x27;s free AI tier</h1><p class="text-sm text-muted-foreground mt-2 mb-8">December 1, 2026</p><div class="prose prose-zinc dark:prose-invert max-w-none prose-headings:tracking-tight prose-headings:scroll-mt-16 prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-img:rounded-lg prose-img:border prose-img:border-border prose-blockquote:border-l-border prose-code:font-medium"><p>I dictate almost everything now: blog posts, messages, long prompts for Claude. I pay for <a href="https://wisprflow.ai">Wispr Flow</a> Pro and use it on my phone and my MacBook.</p>
+<p>Then I started using my old Lenovo Y500 again, a 2013 laptop I run Ubuntu on. Wispr Flow doesn’t have a Linux version. So I went looking for one that worked on Linux, and found <a href="https://github.com/cjpais/Handy">Handy</a>.</p>
+<p>Handy deserves a proper shout-out first. It’s a free, open-source dictation app by <a href="https://github.com/cjpais">CJ Pais</a>. Press a shortcut, speak, press it again, and the text appears wherever your cursor is. It runs the speech model <strong>on your own computer</strong>, so nothing leaves the machine. It’s well made, it’s improving every few weeks, and if your computer is reasonably modern, you should use it.</p>
+<p>Mine isn’t. This is the story of what broke, why I wanted a free fix, and how a free cloud tier and an afternoon with Claude Opus 5.5 got me there.</p>
+<h2>The laptop couldn’t keep up</h2>
+<p>Running a speech model locally means your computer does all the work. Mine is twelve years old, and it showed in two ways.</p>
+<p><strong>First, waiting.</strong> Handy’s default model only starts after you stop talking. A 39-second dictation took <strong>36 seconds</strong> to come out. Talk for a few minutes and you could make tea while it caught up.</p>
+<p><strong>Second, missing sentences.</strong> Handy also offers faster “streaming” models that transcribe while you talk. We switched to one, and the wait vanished: an 85-second dictation was ready about a second after I stopped. Then long dictations started coming out half-empty. One 31-second dictation produced 41 words, when normal speech would be closer to 75.</p>
+<p>So I read the same paragraph aloud and we compared the output word by word. Out of about 130 words, the local model caught <strong>39</strong>. It had skipped two whole paragraphs.</p>
+<p>Better models exist. My laptop just can’t run them.</p>
+<h2>I wanted it free</h2>
+<p>The obvious fix is a paid speech service. Several are good, and some cost about $0.12 per hour of audio. That’s cheap. But dictation is a habit, not a project: it’s dozens of small recordings a day, every day. I didn’t want another subscription or another meter running for something I’d use this casually.</p>
+<p>So the brief was simple. <strong>Big-model accuracy, on old hardware, for free.</strong></p>
+<h2>Cloudflare to the rescue</h2>
+<p>Cloudflare, the company behind a large chunk of the internet’s plumbing, runs AI models on its own GPUs through a service called <strong>Workers AI</strong>. The free plan includes a daily allowance, and one of the models on it is <strong>Whisper Large v3 Turbo</strong>: the big version of OpenAI’s speech model, the kind my laptop could never run.</p>
+<p>How far the free allowance goes:</p>
+<ul>
+<li>Cloudflare gives <strong>10,000 “neurons” a day</strong> for free.</li>
+<li>Whisper Turbo uses about <strong>47 neurons per minute</strong> of audio.</li>
+<li>That’s roughly <strong>210 minutes of transcription a day</strong>, more than I’ll ever dictate.</li>
+</ul>
+<p>Same paragraph, same laptop, now transcribed in the cloud:</p>
+<ul>
+<li><strong>Local model:</strong> 39 of about 130 words.</li>
+<li><strong>Whisper on Cloudflare:</strong> all <strong>131</strong>, with half the errors.</li>
+</ul>
+<p>In normal day-to-day dictation it’s been close to word-perfect. Over my first ten real dictations, the median wait after I stopped talking was <strong>3 seconds</strong>.</p>
+<h2>Build, fork, or bolt on?</h2>
+<p>Once the cloud model clearly won, there was a product decision to make.</p>
+<p><strong>Ask Handy to add it?</strong> Handy is local-only on purpose. That’s a fair design choice, and it’s not mine to change.</p>
+<p><strong>Bolt it on?</strong> Recent Handy versions let a script swap the text just before it’s pasted. That works, but Handy would still run its own model on every dictation first, and on my laptop that’s the expensive part we’d be throwing away.</p>
+<p><strong>Build something small?</strong> We listed what the tool actually has to do:</p>
+<ul>
+<li>start and stop on a shortcut,</li>
+<li>record my voice,</li>
+<li>send it to Cloudflare,</li>
+<li>paste the text where the cursor is,</li>
+<li>show me that it’s listening.</li>
+</ul>
+<p>Every item except the model was already something the operating system could do. <strong>The job was small, even though the app around it was big.</strong> So we built the small thing.</p>
+<h2>Meet dictate</h2>
+<p><a href="https://github.com/Alafazam/dictate">dictate</a> is one small program. Press <strong>Ctrl+Space</strong>, talk, press it again, and the text appears where you’re typing. Your clipboard is left as it was.</p>
+<p>If the internet is down or Cloudflare has a bad moment, it quietly falls back to Handy’s local model, so a dictation is never lost. There’s also a switch to keep everything on the laptop when I don’t want audio leaving it.</p>
+<p>The part that took two tries was the simplest-sounding one: <strong>knowing it’s recording.</strong> I keep the top bar hidden, so the system’s microphone icon never showed. Making the bar appear during recording didn’t work on my setup. What worked was a small bubble at the bottom of the screen, like Wispr Flow’s, with a level meter that moves with your voice.</p>
+<figure class="shot">
+<img src="/images/blog/dictate/bubble.webp" alt="Two small dark pills: one with a red dot, a level meter and a 0:07 timer; one with a red dot and the word Transcribing" width="420" height="212" />
+<figcaption>Recording, then "Transcribing…" until the text lands.</figcaption>
+</figure>
+<p>One honest limitation: I often mix Hindi and English, and Whisper doesn’t handle that well. It picks one language and translates the rest. dictate can switch to other speech services for those moments, but that’s a story for another post.</p>
+<h2>Set it up yourself</h2>
+<p>You’ll need Linux with the GNOME desktop on Wayland, plus a few standard tools (PipeWire, ffmpeg, wl-clipboard, ydotool). The <a href="https://github.com/Alafazam/dictate">README</a> has the details, and the install script tells you if anything is missing.</p>
+<p><strong>1. Create a free Cloudflare account</strong> at <a href="https://dash.cloudflare.com/sign-up">dash.cloudflare.com</a>.</p>
+<p><strong>2. Create an API key that can only run AI models.</strong> Go to <strong>My Profile → API Tokens → Create token</strong>, give it a name, and pick the <strong>Workers AI</strong> template.</p>
+<figure class="shot">
+<img src="/images/blog/dictate/cloudflare-create-token.webp" alt="Cloudflare's Create token page with the name dictate and a list of templates, Workers AI at the bottom" width="540" height="520" />
+<figcaption>Name the token, then choose the Workers AI template at the bottom of the list.</figcaption>
+</figure>
+<figure class="shot">
+<img src="/images/blog/dictate/cloudflare-workers-ai-template.webp" alt="The token form with an account policy granting Workers AI Read and Workers AI Write" width="540" height="500" />
+<figcaption>The template grants exactly two permissions: Workers AI Read and Write. Nothing else on your account.</figcaption>
+</figure>
+<p><strong>3. Create it and copy it.</strong> Click <strong>Continue to summary</strong>, check it, then <strong>Create Token</strong>. Cloudflare shows the key <strong>once</strong>, so copy it straight away.</p>
+<figure class="shot">
+<img src="/images/blog/dictate/cloudflare-token-summary.webp" alt="Token summary: name dictate, no expiration, Workers AI Read and Edit on all accounts" width="540" height="480" />
+<figcaption>The summary before you create it.</figcaption>
+</figure>
+<p><strong>4. Find your account ID.</strong> It’s the long string in the dashboard’s address bar: <code>dash.cloudflare.com/&lt;account-id&gt;/home</code>.</p>
+<p><strong>5. Save both.</strong> Each command waits for you to paste, so the key never ends up in your shell history:</p>
+<pre class="hljs"><code><span class="hljs-built_in">read</span> <span class="hljs-string">&quot;t?Paste Cloudflare API token: &quot;</span> &amp;&amp; <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;export CLOUDFLARE_AI_TOKEN=<span class="hljs-variable">$t</span>&quot;</span> &gt;&gt; ~/.zshrc &amp;&amp; <span class="hljs-built_in">source</span> ~/.zshrc &amp;&amp; <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;Saved&quot;</span>
+</code></pre>
+<pre class="hljs"><code><span class="hljs-built_in">read</span> <span class="hljs-string">&quot;a?Paste Cloudflare account ID: &quot;</span> &amp;&amp; <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;export CLOUDFLARE_ACCOUNT_ID=<span class="hljs-variable">$a</span>&quot;</span> &gt;&gt; ~/.zshrc &amp;&amp; <span class="hljs-built_in">source</span> ~/.zshrc &amp;&amp; <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;Saved&quot;</span>
+</code></pre>
+<p><strong>6. Install dictate:</strong></p>
+<pre class="hljs"><code>git <span class="hljs-built_in">clone</span> https://github.com/Alafazam/dictate.git ~/dictate &amp;&amp; ~/dictate/install.sh
+</code></pre>
+<p>Then press Ctrl+Space and talk.</p>
+<h2>What I took away</h2>
+<ul>
+<li><strong>Separate the job from the app.</strong> Handy is a full product. The job I needed done was five small steps, and only one of them was hard.</li>
+<li><strong>Old hardware plus a free cloud tier is a real combination.</strong> My laptop records and pastes. A GPU somewhere else does the heavy lifting, at no cost.</li>
+<li><strong>Credit the shoulders you stand on.</strong> Handy showed me what good dictation feels like, and it’s still my offline backup.</li>
+</ul>
+<p>What’s something you’ve kept using on old hardware by moving just one piece of it to the cloud?</p>
+</div></div></div><!--/$--></div></div>
+  </body>
+</html>

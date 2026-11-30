@@ -6,7 +6,102 @@
     <atom:link href="https://alafazam.com/rss.xml" rel="self" type="application/rss+xml" />
     <description>Writing on product management, building with AI, and side projects by Alaf Azam Khan.</description>
     <language>en</language>
-    <lastBuildDate>Sat, 21 Nov 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 01 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>I built a tiny dictation tool on Cloudflare&apos;s free AI tier</title>
+      <link>https://alafazam.com/blog/dictate-cloudflare-whisper</link>
+      <guid isPermaLink="true">https://alafazam.com/blog/dictate-cloudflare-whisper</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+      <description>My old laptop couldn&apos;t keep up with local dictation, I didn&apos;t want to pay for a speech API, and Cloudflare&apos;s free AI tier turned out to be the answer. How we built a small tool around it.</description>
+      <category>ai</category>
+      <category>productivity</category>
+      <category>cloudflare</category>
+      <category>linux</category>
+      <content:encoded><![CDATA[<p>I dictate almost everything now: blog posts, messages, long prompts for Claude. I pay for <a href="https://wisprflow.ai">Wispr Flow</a> Pro and use it on my phone and my MacBook.</p>
+<p>Then I started using my old Lenovo Y500 again, a 2013 laptop I run Ubuntu on. Wispr Flow doesn’t have a Linux version. So I went looking for one that worked on Linux, and found <a href="https://github.com/cjpais/Handy">Handy</a>.</p>
+<p>Handy deserves a proper shout-out first. It’s a free, open-source dictation app by <a href="https://github.com/cjpais">CJ Pais</a>. Press a shortcut, speak, press it again, and the text appears wherever your cursor is. It runs the speech model <strong>on your own computer</strong>, so nothing leaves the machine. It’s well made, it’s improving every few weeks, and if your computer is reasonably modern, you should use it.</p>
+<p>Mine isn’t. This is the story of what broke, why I wanted a free fix, and how a free cloud tier and an afternoon with Claude Opus 5.5 got me there.</p>
+<h2>The laptop couldn’t keep up</h2>
+<p>Running a speech model locally means your computer does all the work. Mine is twelve years old, and it showed in two ways.</p>
+<p><strong>First, waiting.</strong> Handy’s default model only starts after you stop talking. A 39-second dictation took <strong>36 seconds</strong> to come out. Talk for a few minutes and you could make tea while it caught up.</p>
+<p><strong>Second, missing sentences.</strong> Handy also offers faster “streaming” models that transcribe while you talk. We switched to one, and the wait vanished: an 85-second dictation was ready about a second after I stopped. Then long dictations started coming out half-empty. One 31-second dictation produced 41 words, when normal speech would be closer to 75.</p>
+<p>So I read the same paragraph aloud and we compared the output word by word. Out of about 130 words, the local model caught <strong>39</strong>. It had skipped two whole paragraphs.</p>
+<p>Better models exist. My laptop just can’t run them.</p>
+<h2>I wanted it free</h2>
+<p>The obvious fix is a paid speech service. Several are good, and some cost about $0.12 per hour of audio. That’s cheap. But dictation is a habit, not a project: it’s dozens of small recordings a day, every day. I didn’t want another subscription or another meter running for something I’d use this casually.</p>
+<p>So the brief was simple. <strong>Big-model accuracy, on old hardware, for free.</strong></p>
+<h2>Cloudflare to the rescue</h2>
+<p>Cloudflare, the company behind a large chunk of the internet’s plumbing, runs AI models on its own GPUs through a service called <strong>Workers AI</strong>. The free plan includes a daily allowance, and one of the models on it is <strong>Whisper Large v3 Turbo</strong>: the big version of OpenAI’s speech model, the kind my laptop could never run.</p>
+<p>How far the free allowance goes:</p>
+<ul>
+<li>Cloudflare gives <strong>10,000 “neurons” a day</strong> for free.</li>
+<li>Whisper Turbo uses about <strong>47 neurons per minute</strong> of audio.</li>
+<li>That’s roughly <strong>210 minutes of transcription a day</strong>, more than I’ll ever dictate.</li>
+</ul>
+<p>Same paragraph, same laptop, now transcribed in the cloud:</p>
+<ul>
+<li><strong>Local model:</strong> 39 of about 130 words.</li>
+<li><strong>Whisper on Cloudflare:</strong> all <strong>131</strong>, with half the errors.</li>
+</ul>
+<p>In normal day-to-day dictation it’s been close to word-perfect. Over my first ten real dictations, the median wait after I stopped talking was <strong>3 seconds</strong>.</p>
+<h2>Build, fork, or bolt on?</h2>
+<p>Once the cloud model clearly won, there was a product decision to make.</p>
+<p><strong>Ask Handy to add it?</strong> Handy is local-only on purpose. That’s a fair design choice, and it’s not mine to change.</p>
+<p><strong>Bolt it on?</strong> Recent Handy versions let a script swap the text just before it’s pasted. That works, but Handy would still run its own model on every dictation first, and on my laptop that’s the expensive part we’d be throwing away.</p>
+<p><strong>Build something small?</strong> We listed what the tool actually has to do:</p>
+<ul>
+<li>start and stop on a shortcut,</li>
+<li>record my voice,</li>
+<li>send it to Cloudflare,</li>
+<li>paste the text where the cursor is,</li>
+<li>show me that it’s listening.</li>
+</ul>
+<p>Every item except the model was already something the operating system could do. <strong>The job was small, even though the app around it was big.</strong> So we built the small thing.</p>
+<h2>Meet dictate</h2>
+<p><a href="https://github.com/Alafazam/dictate">dictate</a> is one small program. Press <strong>Ctrl+Space</strong>, talk, press it again, and the text appears where you’re typing. Your clipboard is left as it was.</p>
+<p>If the internet is down or Cloudflare has a bad moment, it quietly falls back to Handy’s local model, so a dictation is never lost. There’s also a switch to keep everything on the laptop when I don’t want audio leaving it.</p>
+<p>The part that took two tries was the simplest-sounding one: <strong>knowing it’s recording.</strong> I keep the top bar hidden, so the system’s microphone icon never showed. Making the bar appear during recording didn’t work on my setup. What worked was a small bubble at the bottom of the screen, like Wispr Flow’s, with a level meter that moves with your voice.</p>
+<figure class="shot">
+<img src="https://alafazam.com/images/blog/dictate/bubble.webp" alt="Two small dark pills: one with a red dot, a level meter and a 0:07 timer; one with a red dot and the word Transcribing" width="420" height="212" />
+<figcaption>Recording, then "Transcribing…" until the text lands.</figcaption>
+</figure>
+<p>One honest limitation: I often mix Hindi and English, and Whisper doesn’t handle that well. It picks one language and translates the rest. dictate can switch to other speech services for those moments, but that’s a story for another post.</p>
+<h2>Set it up yourself</h2>
+<p>You’ll need Linux with the GNOME desktop on Wayland, plus a few standard tools (PipeWire, ffmpeg, wl-clipboard, ydotool). The <a href="https://github.com/Alafazam/dictate">README</a> has the details, and the install script tells you if anything is missing.</p>
+<p><strong>1. Create a free Cloudflare account</strong> at <a href="https://dash.cloudflare.com/sign-up">dash.cloudflare.com</a>.</p>
+<p><strong>2. Create an API key that can only run AI models.</strong> Go to <strong>My Profile → API Tokens → Create token</strong>, give it a name, and pick the <strong>Workers AI</strong> template.</p>
+<figure class="shot">
+<img src="https://alafazam.com/images/blog/dictate/cloudflare-create-token.webp" alt="Cloudflare's Create token page with the name dictate and a list of templates, Workers AI at the bottom" width="540" height="520" />
+<figcaption>Name the token, then choose the Workers AI template at the bottom of the list.</figcaption>
+</figure>
+<figure class="shot">
+<img src="https://alafazam.com/images/blog/dictate/cloudflare-workers-ai-template.webp" alt="The token form with an account policy granting Workers AI Read and Workers AI Write" width="540" height="500" />
+<figcaption>The template grants exactly two permissions: Workers AI Read and Write. Nothing else on your account.</figcaption>
+</figure>
+<p><strong>3. Create it and copy it.</strong> Click <strong>Continue to summary</strong>, check it, then <strong>Create Token</strong>. Cloudflare shows the key <strong>once</strong>, so copy it straight away.</p>
+<figure class="shot">
+<img src="https://alafazam.com/images/blog/dictate/cloudflare-token-summary.webp" alt="Token summary: name dictate, no expiration, Workers AI Read and Edit on all accounts" width="540" height="480" />
+<figcaption>The summary before you create it.</figcaption>
+</figure>
+<p><strong>4. Find your account ID.</strong> It’s the long string in the dashboard’s address bar: <code>dash.cloudflare.com/&lt;account-id&gt;/home</code>.</p>
+<p><strong>5. Save both.</strong> Each command waits for you to paste, so the key never ends up in your shell history:</p>
+<pre class="hljs"><code><span class="hljs-built_in">read</span> <span class="hljs-string">&quot;t?Paste Cloudflare API token: &quot;</span> &amp;&amp; <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;export CLOUDFLARE_AI_TOKEN=<span class="hljs-variable">$t</span>&quot;</span> &gt;&gt; ~/.zshrc &amp;&amp; <span class="hljs-built_in">source</span> ~/.zshrc &amp;&amp; <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;Saved&quot;</span>
+</code></pre>
+<pre class="hljs"><code><span class="hljs-built_in">read</span> <span class="hljs-string">&quot;a?Paste Cloudflare account ID: &quot;</span> &amp;&amp; <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;export CLOUDFLARE_ACCOUNT_ID=<span class="hljs-variable">$a</span>&quot;</span> &gt;&gt; ~/.zshrc &amp;&amp; <span class="hljs-built_in">source</span> ~/.zshrc &amp;&amp; <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;Saved&quot;</span>
+</code></pre>
+<p><strong>6. Install dictate:</strong></p>
+<pre class="hljs"><code>git <span class="hljs-built_in">clone</span> https://github.com/Alafazam/dictate.git ~/dictate &amp;&amp; ~/dictate/install.sh
+</code></pre>
+<p>Then press Ctrl+Space and talk.</p>
+<h2>What I took away</h2>
+<ul>
+<li><strong>Separate the job from the app.</strong> Handy is a full product. The job I needed done was five small steps, and only one of them was hard.</li>
+<li><strong>Old hardware plus a free cloud tier is a real combination.</strong> My laptop records and pastes. A GPU somewhere else does the heavy lifting, at no cost.</li>
+<li><strong>Credit the shoulders you stand on.</strong> Handy showed me what good dictation feels like, and it’s still my offline backup.</li>
+</ul>
+<p>What’s something you’ve kept using on old hardware by moving just one piece of it to the cloud?</p>
+]]></content:encoded>
+    </item>
     <item>
       <title>I built a Claude Code plugin to check which of my mutual funds earn their place</title>
       <link>https://alafazam.com/blog/mf-portfolio-analyser</link>
