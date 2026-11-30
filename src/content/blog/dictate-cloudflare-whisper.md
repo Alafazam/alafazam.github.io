@@ -3,7 +3,6 @@ title: "I built a tiny dictation tool on Cloudflare's free AI tier"
 date: 2026-12-01
 description: "My old laptop couldn't keep up with local dictation, I didn't want to pay for a speech API, and Cloudflare's free AI tier turned out to be the answer. How we built a small tool around it."
 tags: [ai, productivity, cloudflare, linux]
-draft: true
 ---
 
 I dictate almost everything now: blog posts, messages, long prompts for Claude. I pay for [Wispr Flow](https://wisprflow.ai) Pro and use it on my phone and my MacBook.
