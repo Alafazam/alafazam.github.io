@@ -6,7 +6,9 @@ tags: [ai, productivity, cloudflare, linux]
 draft: true
 ---
 
-I dictate almost everything now: blog posts, messages, long prompts for Claude. On my Mac that's Wispr Flow. On my old Lenovo Y500, a 2013 laptop I run Ubuntu on, it was [Handy](https://github.com/cjpais/Handy).
+I dictate almost everything now: blog posts, messages, long prompts for Claude. I pay for [Wispr Flow](https://wisprflow.ai) Pro and use it on my phone and my MacBook, and it's become a habit I don't think about.
+
+Then I started using my old Lenovo Y500 again, a 2013 laptop I run Ubuntu on. Wispr Flow doesn't have a Linux version. So I went looking for one that worked on Linux, and found [Handy](https://github.com/cjpais/Handy).
 
 Handy deserves a proper shout-out first. It's a free, open-source dictation app by [CJ Pais](https://github.com/cjpais). Press a shortcut, speak, press it again, and the text appears wherever your cursor is. It runs the speech model **on your own computer**, so nothing leaves the machine. It's well made, it's improving every few weeks, and if your computer is reasonably modern, you should use it.
 
