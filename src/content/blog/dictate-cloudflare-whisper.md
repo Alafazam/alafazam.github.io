@@ -1,5 +1,5 @@
 ---
-title: "Handy Was Great. My Laptop Wasn't."
+title: "Handy, a Free Dictation App, Was Great. My Laptop Wasn't."
 date: 2026-12-01
 description: "My old laptop couldn't keep up with local dictation, I didn't want to pay for a speech API, and Cloudflare's free AI tier turned out to be the answer. How we built a small tool around it."
 tags: [ai, productivity, cloudflare, linux]
