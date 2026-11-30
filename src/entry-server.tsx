@@ -5,10 +5,15 @@ import { StaticRouter } from 'react-router';
 import { Helmet } from 'react-helmet';
 import { AppShell } from './App';
 import { routerBasename } from './routerBasename';
+import { blogPosts } from './utils/content';
+import { buildRssFeed } from './seo/feed';
 
 // Re-exported so scripts/prerender.mjs reads the route list from the same
 // source the pages read their head tags from.
 export { routeManifest } from './seo/manifest';
+
+// The RSS feed is built from the same post list the blog pages render.
+export const rssFeed = (): string => buildRssFeed(blogPosts);
 
 export interface RenderResult {
   /** Markup for <div id="root">, complete with React's hydration markers. */

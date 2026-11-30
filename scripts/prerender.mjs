@@ -105,7 +105,7 @@ function assertSeo(entry, page, descriptions) {
   }
 }
 
-const { render, routeManifest } = await import(pathToFileURL(serverEntry).href);
+const { render, routeManifest, rssFeed } = await import(pathToFileURL(serverEntry).href);
 const manifest = routeManifest();
 const descriptions = new Map();
 
@@ -169,6 +169,12 @@ writeFileSync(
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`
 );
 console.log(`  wrote sitemap.xml (${urls.length} URLs)`);
+
+// RSS feed of published blog posts (drafts never reach the client bundle).
+// Substack's "Import posts" and feed readers read it.
+const feed = rssFeed();
+writeFileSync(join(clientDir, 'rss.xml'), feed);
+console.log(`  wrote rss.xml (${(feed.match(/<item>/g) || []).length} posts)`);
 
 // dist-ssr is left in place so this step can be re-run on its own while
 // iterating; it is gitignored, and `gh-pages -d dist` never publishes it.
