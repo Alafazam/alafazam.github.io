@@ -1,117 +1,113 @@
 ---
-title: "Handy Was Great. My Laptop Wasn't. So I Built My Own Dictation Tool."
+title: "Handy Was Great. My Laptop Wasn't."
 date: 2026-12-01
-description: "How a 2013 laptop, a noisy microphone and Cloudflare's free Whisper turned a local dictation setup into a small tool of my own, built together with Claude Opus 5.5."
-tags: [linux, ai, dictation, cloudflare]
+description: "My old laptop couldn't keep up with local dictation, I didn't want to pay for a speech API, and Cloudflare's free AI tier turned out to be the answer. How we built a small tool around it."
+tags: [ai, productivity, cloudflare, linux]
 draft: true
 ---
 
-I dictate almost everything now: blog posts, messages, long prompts for Claude. On my Mac that's Wispr Flow. On my old Lenovo Y500, a 2013 laptop running Ubuntu, it was [Handy](https://github.com/cjpais/Handy).
+I dictate almost everything now: blog posts, messages, long prompts for Claude. On my Mac that's Wispr Flow. On my old Lenovo Y500, a 2013 laptop I run Ubuntu on, it was [Handy](https://github.com/cjpais/Handy).
 
-Handy deserves a proper shout-out first. It's a free, open-source dictation app by [CJ Pais](https://github.com/cjpais): press a shortcut, speak, and the text appears wherever your cursor is. It runs speech models **on your own machine**, it's well made, and it's moving fast. If you have a reasonably modern computer, go and use it.
+Handy deserves a proper shout-out first. It's a free, open-source dictation app by [CJ Pais](https://github.com/cjpais). Press a shortcut, speak, press it again, and the text appears wherever your cursor is. It runs the speech model **on your own computer**, so nothing leaves the machine. It's well made, it's improving every few weeks, and if your computer is reasonably modern, you should use it.
 
-My computer is not reasonably modern. This is the story of what went wrong, what I learned about my own microphone, and how I ended up with a small tool of my own, built together with Claude Opus 5.5 in an afternoon.
+Mine isn't. This is the story of what broke, why I wanted a free fix, and how a free cloud tier and an afternoon with Claude Opus 5.5 got me there.
 
-## Problem one: waiting
+## The laptop couldn't keep up
 
-Handy's default model on my laptop was Whisper Base. It only starts transcribing **after** you stop talking, and my CPU (an i7 from 2012, without the AVX2 instructions newer models lean on) is slow. A 39-second dictation took **36 seconds** to come out. Talk for a few minutes and you could make tea while it caught up.
+Running a speech model locally means your computer does all the work. Mine is twelve years old, and it showed in two ways.
 
-Handy also supports **streaming** models, which transcribe while you talk. We switched to NVIDIA's Nemotron (0.6B parameters, English), and the wait disappeared: an 85-second dictation was ready about a second after I stopped.
+**First, waiting.** Handy's default model only starts after you stop talking. A 39-second dictation took **36 seconds** to come out. Talk for a few minutes and you could make tea while it caught up.
 
-Then I started noticing that long dictations came out **half-empty**.
+**Second, missing sentences.** Handy also offers faster "streaming" models that transcribe while you talk. We switched to one, and the wait vanished: an 85-second dictation was ready about a second after I stopped. Then long dictations started coming out half-empty. One 31-second dictation produced 41 words, when normal speech would be closer to 75.
 
-## Problem two: missing sentences
+So I read the same paragraph aloud and we compared the output word by word. Out of about 130 words, the local model caught **39**. It had skipped two whole paragraphs.
 
-One 31-second dictation produced 41 words. Normal speech is about 2.5 words a second, so roughly half was gone. Some of what did arrive was wrong: "mutual fund" became "Nutual Fitzer".
+Better models exist. My laptop just can't run them.
 
-So I read the same paragraph aloud a few times and we scored the output word by word. Nemotron got **45–71% of the words wrong**, and on the worst run it skipped two whole paragraphs.
+## I wanted it free
 
-Before blaming the model, Claude measured the recordings themselves, and that's where the real culprit showed up.
+The obvious fix is a paid speech service. Several are good, and some cost about $0.12 per hour of audio. That's cheap. But dictation is a habit, not a project: it's dozens of small recordings a day, every day. I didn't want another subscription or another meter running for something I'd use this casually.
 
-## The microphone was the problem
+So the brief was simple. **Big-model accuracy, on old hardware, for free.**
 
-- The mic input was set to **35%**. My speech was recording at about −45 dB, when normal is around −20 to −30.
-- Raising the level didn't help, because the laptop's **fan rumble** got louder too. My voice was only **7–10 dB** above the background noise. A clean recording has 30 dB or more.
-- PipeWire, Linux's audio system, has **WebRTC noise suppression** built in. We added it as a virtual "noise-suppressed mic" and made it the default. That doubled the gap to about 19 dB, and errors dropped from 53% to 45%.
+## Cloudflare to the rescue
 
-Better, but 45% is still unusable. A small local model can only do so much with poor audio, and my laptop can't run a big one.
+Cloudflare, the company behind a large chunk of the internet's plumbing, runs AI models on its own GPUs through a service called **Workers AI**. The free plan includes a daily allowance, and one of the models on it is **Whisper Large v3 Turbo**: the big version of OpenAI's speech model, the kind my laptop could never run.
 
-## The cloud, for free
+How far the free allowance goes:
 
-Cloudflare's **Workers AI** runs models on their GPUs, and the free plan gives you **10,000 "neurons" a day**. One of the models is **Whisper Large v3 Turbo**, the big Whisper, at about 47 neurons per minute of audio. That's roughly **210 minutes of transcription a day, free**.
+- Cloudflare gives **10,000 "neurons" a day** for free.
+- Whisper Turbo uses about **47 neurons per minute** of audio.
+- That's roughly **210 minutes of transcription a day**, more than I'll ever dictate.
 
-Same 39-second recording, same noisy mic:
+Same paragraph, same laptop, now transcribed in the cloud:
 
-| | Words captured (of ~130) | Word error rate |
-|---|---|---|
-| Nemotron 0.6B, on my laptop | 39 | 71% |
-| Whisper Large v3 Turbo, Cloudflare | 131 | 35% |
+- **Local model:** 39 of about 130 words.
+- **Whisper on Cloudflare:** all **131**, with half the errors.
 
-It caught every sentence and halved the errors. That test was me reading carefully, which is oddly harder than talking. In normal dictation it's been close to word-perfect, even on this mic.
+In normal day-to-day dictation it's been close to word-perfect. Over my first ten real dictations, the median wait after I stopped talking was **3 seconds**.
 
-## Why not just add Cloudflare to Handy?
+## Build, fork, or bolt on?
 
-Handy's maintainer keeps it **local-only on purpose**, and that's a fair design choice. Recent Handy versions do have a "transcription hook" that can swap the text before it's pasted. But Handy would still run its local model on every dictation first, and on my CPU that's the expensive part we'd be throwing away.
+Once the cloud model clearly won, there was a product decision to make.
 
-So we looked at what Handy was actually doing on my setup:
+**Ask Handy to add it?** Handy is local-only on purpose. That's a fair design choice, and it's not mine to change.
 
-- **The shortcut:** on GNOME with Wayland, the desktop already handled it and just told Handy to start or stop.
-- **Recording:** PipeWire can do that with one command.
-- **Pasting:** a clipboard copy plus a Shift+Insert keypress through `ydotool`.
-- **The model:** the part we wanted to replace anyway.
+**Bolt it on?** Recent Handy versions let a script swap the text just before it's pasted. That works, but Handy would still run its own model on every dictation first, and on my laptop that's the expensive part we'd be throwing away.
 
-Everything except the model was already done by tools on the system. So instead of forking an app, we wrote one Python file.
+**Build something small?** We listed what the tool actually has to do:
 
-## dictate
+- start and stop on a shortcut,
+- record my voice,
+- send it to Cloudflare,
+- paste the text where the cursor is,
+- show me that it's listening.
 
-[dictate](https://github.com/Alafazam/dictate) is a single Python file plus an install script. It uses only the standard library, apart from GTK for the bubble:
+Every item except the model was already something the operating system could do. **The job was small, even though the app around it was big.** So we built the small thing.
 
-1. **Ctrl+Space** starts recording from the noise-suppressed mic.
-2. **Ctrl+Space** again stops. The audio is squeezed into a small MP3 (5× smaller than WAV, same transcript) and sent to Whisper on Cloudflare.
-3. The text is pasted where your cursor is, and whatever was on your clipboard before is put back.
-4. **If the cloud fails** (offline, an error, a timeout), the same audio goes through Handy's local model instead, using Handy's command-line mode. Handy is still installed, it just doesn't run in the background any more.
+## Meet dictate
 
-Over my first ten real dictations, the median wait after I stopped talking was **3 seconds**, and the longest was 6.
+[dictate](https://github.com/Alafazam/dictate) is one small program. Press **Ctrl+Space**, talk, press it again, and the text appears where you're typing. Your clipboard is left as it was.
 
-There's one more piece, and it took a couple of tries: knowing that it's actually recording. I keep GNOME's top bar hidden, so the system's microphone icon was invisible. GNOME on Wayland also doesn't let apps place their own floating windows, which is why Handy's popup used to land in odd places and disappear behind other windows. The trick that worked was running a tiny bubble through **XWayland** (the X11 compatibility layer) as a popup window: it sits at the bottom centre, stays on top, and never takes keyboard focus, so the paste can't land in it.
+If the internet is down or Cloudflare has a bad moment, it quietly falls back to Handy's local model, so a dictation is never lost. There's also a switch to keep everything on the laptop when I don't want audio leaving it.
+
+The part that took two tries was the simplest-sounding one: **knowing it's recording.** I keep the top bar hidden, so the system's microphone icon never showed. Making the bar appear during recording didn't work on my setup. What worked was a small bubble at the bottom of the screen, like Wispr Flow's, with a level meter that moves with your voice.
 
 <figure class="shot">
 <img src="/images/blog/dictate/bubble.webp" alt="Two small dark pills: one with a red dot, a level meter and a 0:07 timer; one with a red dot and the word Transcribing" width="420" height="212" />
-<figcaption>Recording, with a level meter that moves with your voice, then "Transcribing…" until the text lands.</figcaption>
+<figcaption>Recording, then "Transcribing…" until the text lands.</figcaption>
 </figure>
 
-A few extras grew out of daily use: `dictate position top-right` moves the bubble, `dictate last 5` shows recent transcripts, and `dictate local on` keeps everything on the laptop when I don't want audio leaving it.
-
-One honest limitation: I often mix Hindi and English, and Whisper doesn't handle that. It picks one language and translates the rest. dictate has a switch for other speech services for those moments, but that's a story for another post.
+One honest limitation: I often mix Hindi and English, and Whisper doesn't handle that well. It picks one language and translates the rest. dictate can switch to other speech services for those moments, but that's a story for another post.
 
 ## Set it up yourself
 
-You need a Linux desktop with GNOME on Wayland, PipeWire, `ffmpeg`, `wl-clipboard`, and `ydotool` with its daemon running.
+You'll need Linux with the GNOME desktop on Wayland, plus a few standard tools (PipeWire, ffmpeg, wl-clipboard, ydotool). The [README](https://github.com/Alafazam/dictate) has the details, and the install script tells you if anything is missing.
 
-**1. Create a free Cloudflare account** at [dash.cloudflare.com](https://dash.cloudflare.com/sign-up). Email and password, no card needed for Workers AI's free allocation.
+**1. Create a free Cloudflare account** at [dash.cloudflare.com](https://dash.cloudflare.com/sign-up).
 
-**2. Create an API token** that can only run AI models. Go to **My Profile → API Tokens → Create token**, give it a name, and pick the **Workers AI** template.
+**2. Create an API key that can only run AI models.** Go to **My Profile → API Tokens → Create token**, give it a name, and pick the **Workers AI** template.
 
 <figure class="shot">
-<img src="/images/blog/dictate/cloudflare-create-token.webp" alt="Cloudflare's Create token page with the name dictate and a list of policy templates, Workers AI at the bottom" width="540" height="520" />
+<img src="/images/blog/dictate/cloudflare-create-token.webp" alt="Cloudflare's Create token page with the name dictate and a list of templates, Workers AI at the bottom" width="540" height="520" />
 <figcaption>Name the token, then choose the Workers AI template at the bottom of the list.</figcaption>
 </figure>
 
 <figure class="shot">
 <img src="/images/blog/dictate/cloudflare-workers-ai-template.webp" alt="The token form with an account policy granting Workers AI Read and Workers AI Write" width="540" height="500" />
-<figcaption>The template grants two permissions: Workers AI Read and Write. Nothing else on your account.</figcaption>
+<figcaption>The template grants exactly two permissions: Workers AI Read and Write. Nothing else on your account.</figcaption>
 </figure>
 
-Click **Continue to summary**, check it, then **Create Token**. Cloudflare shows the token **once**, so copy it straight away.
+**3. Create it and copy it.** Click **Continue to summary**, check it, then **Create Token**. Cloudflare shows the key **once**, so copy it straight away.
 
 <figure class="shot">
 <img src="/images/blog/dictate/cloudflare-token-summary.webp" alt="Token summary: name dictate, no expiration, Workers AI Read and Edit on all accounts" width="540" height="480" />
-<figcaption>The summary before creating it.</figcaption>
+<figcaption>The summary before you create it.</figcaption>
 </figure>
 
-**3. Find your account ID.** It's the long string in the dashboard's address bar: `dash.cloudflare.com/<account-id>/home`.
+**4. Find your account ID.** It's the long string in the dashboard's address bar: `dash.cloudflare.com/<account-id>/home`.
 
-**4. Save both** in your shell config. These commands wait for you to paste, so the values never end up in your shell history:
+**5. Save both.** Each command waits for you to paste, so the key never ends up in your shell history:
 
 ```bash
 read "t?Paste Cloudflare API token: " && echo "export CLOUDFLARE_AI_TOKEN=$t" >> ~/.zshrc && source ~/.zshrc && echo "Saved"
@@ -121,24 +117,18 @@ read "t?Paste Cloudflare API token: " && echo "export CLOUDFLARE_AI_TOKEN=$t" >>
 read "a?Paste Cloudflare account ID: " && echo "export CLOUDFLARE_ACCOUNT_ID=$a" >> ~/.zshrc && source ~/.zshrc && echo "Saved"
 ```
 
-(dictate also reads them straight from those lines, because GNOME shortcuts don't start through your shell.)
-
-**5. Install dictate:**
+**6. Install dictate:**
 
 ```bash
 git clone https://github.com/Alafazam/dictate.git ~/dictate && ~/dictate/install.sh
 ```
 
-The installer links `dictate` into `~/.local/bin` and binds **Ctrl+Space**. Use `DICTATE_HOTKEY='<Super><Alt>d'` for another key. If you have Handy installed, it also turns off Handy's background autostart and keeps it as the offline fallback.
-
 Then press Ctrl+Space and talk.
 
-**6. Optional, if your mic picks up fan noise:** the repo has the PipeWire noise-suppression config I use, in `extras/`. Copy it into `~/.config/pipewire/pipewire.conf.d/`, restart PipeWire, and pick "Mic (noise suppressed)" as your input in GNOME's sound settings.
+## What I took away
 
-## What I'd tell my past self
+- **Separate the job from the app.** Handy is a full product. The job I needed done was five small steps, and only one of them was hard.
+- **Old hardware plus a free cloud tier is a real combination.** My laptop records and pastes. A GPU somewhere else does the heavy lifting, at no cost.
+- **Credit the shoulders you stand on.** Handy showed me what good dictation feels like, and it's still my offline backup.
 
-- **Check the audio before blaming the model.** I spent days comparing models when the biggest problem was a mic at 35% next to a loud fan.
-- **Old hardware plus free cloud tiers is a real combination.** My laptop records, compresses and pastes; a GPU somewhere else does the hard part, for free.
-- **You can stand on a tool's shoulders without forking it.** Handy showed what good dictation feels like, and its command-line mode is still my offline fallback.
-
-Next up is a ₹399 clip-on USB mic. I'll rerun the same reading test when it arrives.
+What's something you've kept using on old hardware by moving just one piece of it to the cloud?
